@@ -79,10 +79,7 @@ WSGI_APPLICATION = 'pweb.wsgi.application'
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
 DATABASES = {
-   'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': dj_database_url.parse('postgresql://neondb_owner:npg_kJVsYr73cIhZ@ep-gentle-meadow-b6jdotud-pooler.c-2.sa-east-1.aws.neon.tech/neondb?channel_binding=require&sslmode=require')
 }
 
 
