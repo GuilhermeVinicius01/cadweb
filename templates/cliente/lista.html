@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block titulo_conteudo %}Listagem de Clientes{% endblock titulo_conteudo %}
+
+{% block conteudo %}
+<a href="{% url 'form_cliente' %}" class="btn btn-primary mb-3">Novo Cliente</a>
+<a href="{% url 'cliente' %}" class="btn btn-primary mb-3">Recarregar</a>
+
+<table class="table table-bordered">
+    <tr><th>ID</th><th>Nome</th><th>C.P.F</th><th>Data de Nascimento</th><th>Ações</th></tr>
+    {% for item in lista %}
+    <tr>
+        <td>{{ item.id }}</td>
+        <td>{{ item.nome }}</td>
+        <td>{{ item.cpf }}</td>
+        <td>{{ item.datanascimento }}</td>
+        <td>
+            <a href="{% url 'editar_cliente' item.id %}" class="btn btn-warning">Alterar</a>
+            <form method="post" action="{% url 'remover_cliente' item.id %}" class="d-inline"
+                  onsubmit="return confirm('Deseja realmente excluir?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Excluir</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock conteudo %}

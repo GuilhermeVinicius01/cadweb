@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block titulo_conteudo %}Listagem de Produtos{% endblock titulo_conteudo %}
+
+{% block conteudo %}
+<a href="{% url 'form_produto' %}" class="btn btn-primary mb-3">Inserir Novo</a>
+<a href="{% url 'produto' %}" class="btn btn-primary mb-3">Recarregar</a>
+
+<table class="table">
+    <tr><th>ID</th><th>Nome</th><th>Preço(R$)</th><th>Categoria</th><th>Ações</th></tr>
+    {% for item in lista %}
+    <tr>
+        <td>{{ item.id }}</td>
+        <td>{{ item.nome }}</td>
+        <td>{{ item.preco }}</td>
+        <td>{{ item.categoria.nome }}</td>
+        <td>
+            <a href="{% url 'detalhes_produto' item.id %}" class="btn btn-info">Detalhes</a>
+            <a href="{% url 'editar_produto' item.id %}" class="btn btn-warning">Editar</a>
+            <form method="post" action="{% url 'remover_produto' item.id %}" class="d-inline"
+                  onsubmit="return confirm('Deseja realmente remover?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Remover</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock conteudo %}

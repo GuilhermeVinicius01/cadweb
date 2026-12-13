@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block titulo_conteudo %}Formulário de Produtos{% endblock titulo_conteudo %}
+
+{% block conteudo %}
+<form method="post">
+    {% csrf_token %}
+
+    <p>
+        <label for="{{ form.nome.id_for_label }}">Nome do Produto:</label>
+        {{ form.nome.errors }}
+        {{ form.nome }}
+    </p>
+    <p>
+        <label for="{{ form.preco.id_for_label }}">Preço do Produto:</label>
+        {{ form.preco.errors }}
+        {{ form.preco }}
+    </p>
+    <p>
+        <label for="{{ form.categoria.id_for_label }}">Categoria:</label>
+        {{ form.categoria.errors }}
+        {{ form.categoria }}
+    </p>
+
+    <fieldset class="fieldset">
+        <label for="imagem">Imagem:</label>
+        <input type="hidden"
+               id="img_base64"
+               class="img_init"
+               data-canvas="imageCanvas"
+               value="{{ form.instance.img_base64 }}"
+               name="img_base64">
+
+        <input type="file" id="imagem"
+               name="imagem"
+               data-hidden="img_base64"
+               class="img_upload form-control"
+               accept="image/*"><br>
+
+        <canvas class="canvas" id="imageCanvas" width="200" height="200"></canvas><br>
+    </fieldset>
+
+    <button type="submit" class="btn btn-primary">Salvar</button>
+    <a href="{% url 'produto' %}" class="btn btn-secondary">Voltar</a>
+</form>
+{% endblock conteudo %}
+
+{% block javascript %}
+<script>
+$(document).ready(function() {
+
+    $('.img_init').each(function() {
+        const inicial = $(this).val();
+        const canvas = $(this).data('canvas');
+        if (inicial) {
+            loadImage(inicial, canvas);
+        }
+    });
+
+    $('.img_upload').on('change', function() {
+        const arquivo = this.files[0];
+        const hidden = $(this).data('hidden');
+        if (!arquivo) { return; }
+
+        const leitor = new FileReader();
+        leitor.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const max = 600;
+                const escala = Math.min(1, max / Math.max(img.width, img.height));
+                const c = document.createElement('canvas');
+                c.width = img.width * escala;
+                c.height = img.height * escala;
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                const base64 = c.toDataURL('image/jpeg', 0.8);
+
+                $('#' + hidden).val(base64);         
+                loadImage(base64, 'imageCanvas');    
+            };
+            img.src = e.target.result;
+        };
+        leitor.readAsDataURL(arquivo);
+    });
+
+});
+</script>
+{% endblock javascript %}
