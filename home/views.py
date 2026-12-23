@@ -6,15 +6,12 @@ from django.db import transaction
 from .models import *
 from .forms import *
 
-
 def index(request):
     return render(request, 'index.html')
-
 
 def categoria(request):
     lista = Categoria.objects.all().order_by('id')
     return render(request, 'categoria/lista.html', {'lista': lista})
-
 
 def form_categoria(request):
     if request.method == 'POST':
