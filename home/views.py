@@ -11,7 +11,6 @@ def index(request):
     return render(request, 'index.html')
 
 
-# ############################## CATEGORIA ##############################
 def categoria(request):
     lista = Categoria.objects.all().order_by('id')
     return render(request, 'categoria/lista.html', {'lista': lista})
@@ -68,8 +67,6 @@ def detalhes_categoria(request, id):
         return redirect('categoria')
     return render(request, 'categoria/detalhes.html', {'categoria': categoria})
 
-
-# ############################## CLIENTE ##############################
 def cliente(request):
     lista = Cliente.objects.all().order_by('id')
     return render(request, 'cliente/lista.html', {'lista': lista})
@@ -117,8 +114,6 @@ def remover_cliente(request, id):
         messages.success(request, 'Operação realizada com Sucesso')
     return redirect('cliente')
 
-
-# ############################## PRODUTO ##############################
 def produto(request):
     lista = Produto.objects.select_related('categoria').order_by('id')
     return render(request, 'produto/lista.html', {'lista': lista})
@@ -183,7 +178,7 @@ def ajustar_estoque(request, id):
         messages.error(request, 'Registro não encontrado')
         return redirect('produto')
 
-    estoque = produto.estoque  # pega o objeto estoque relacionado ao produto
+    estoque = produto.estoque 
     if request.method == 'POST':
         form = EstoqueForm(request.POST, instance=estoque)
         if form.is_valid():
@@ -194,10 +189,8 @@ def ajustar_estoque(request, id):
         form = EstoqueForm(instance=estoque)
     return render(request, 'produto/estoque.html', {'form': form})
 
-
-# ############################## AUTOCOMPLETE ##############################
 def buscar_dados(request, app_modelo):
-    termo = request.GET.get('q', '')  # pega o termo digitado
+    termo = request.GET.get('q', '') 
     try:
         # Divide o app e o modelo
         app, modelo = app_modelo.split('.')
@@ -205,7 +198,6 @@ def buscar_dados(request, app_modelo):
     except (LookupError, ValueError):
         return JsonResponse({'error': 'Modelo não encontrado'}, status=404)
 
-    # Verifica se o modelo possui os campos 'nome' e 'id'
     if not hasattr(modelo, 'nome') or not hasattr(modelo, 'id'):
         return JsonResponse({'error': 'Modelo deve ter campos "id" e "nome"'}, status=400)
 
@@ -213,17 +205,12 @@ def buscar_dados(request, app_modelo):
     dados = [{'id': obj.id, 'nome': obj.nome} for obj in resultados]
     return JsonResponse(dados, safe=False)
 
-
-# ############################## TESTES ##############################
 def teste1(request):
     return render(request, 'testes/teste1.html')
-
 
 def teste2(request):
     return render(request, 'testes/teste2.html')
 
-
-# ############################## PEDIDO ##############################
 def pedido(request):
     lista = Pedido.objects.select_related('cliente').order_by('-id')  # Obtém todos os registros
     return render(request, 'pedido/lista.html', {'lista': lista})
@@ -233,11 +220,9 @@ def novo_pedido(request, id):
     try:
         cliente = Cliente.objects.get(pk=id)
     except Cliente.DoesNotExist:
-        # Caso o registro não seja encontrado, exibe a mensagem de erro
         messages.error(request, 'Registro não encontrado')
         return redirect('cliente')  # Redireciona para a listagem
 
-    # cria um novo pedido com o cliente selecionado
     novo = Pedido(cliente=cliente)
 
     if request.method == 'POST':
@@ -247,7 +232,7 @@ def novo_pedido(request, id):
             messages.success(request, 'Pedido criado. Adicione os produtos.')
             return redirect('detalhes_pedido', id=novo.id)
     else:
-        form = PedidoForm(instance=novo)  # cria um formulário com o novo pedido
+        form = PedidoForm(instance=novo)  
     return render(request, 'pedido/form.html', {'form': form})
 
 
@@ -255,25 +240,21 @@ def detalhes_pedido(request, id):
     try:
         pedido = Pedido.objects.get(pk=id)
     except Pedido.DoesNotExist:
-        # Caso o registro não seja encontrado, exibe a mensagem de erro
         messages.error(request, 'Registro não encontrado')
-        return redirect('pedido')  # Redireciona para a listagem
+        return redirect('pedido')  
 
     item_pedido = ItemPedido(pedido=pedido)
 
     if request.method == 'POST':
         form = ItemPedidoForm(request.POST)
         if form.is_valid():
-            # commit=False retorna o objeto item_pedido vindo do form,
-            # para fazermos modificações antes de salvá-lo
             item_pedido = form.save(commit=False)
             item_pedido.pedido = pedido  # garante que o item é deste pedido
             item_pedido.preco = item_pedido.produto.preco  # preço vem do produto
 
             with transaction.atomic():
-                estoque = item_pedido.produto.estoque  # estoque atual do produto
+                estoque = item_pedido.produto.estoque 
                 if estoque.qtde < item_pedido.qtde:
-                    # Estoque insuficiente: mensagem de erro e não salva
                     messages.error(
                         request,
                         f'Quantidade em estoque insuficiente. Disponível: {estoque.qtde}')
@@ -303,28 +284,28 @@ def editar_item_pedido(request, id):
         messages.error(request, 'Registro não encontrado')
         return redirect('pedido')
 
-    pedido = item_pedido.pedido  # Acessa o pedido diretamente do item
+    pedido = item_pedido.pedido 
     produto = item_pedido.produto
-    quantidade_anterior = item_pedido.qtde  # Armazena a quantidade anterior
+    quantidade_anterior = item_pedido.qtde
 
     if request.method == 'POST':
         form = ItemPedidoForm(request.POST, instance=item_pedido)
         if form.is_valid():
-            item_pedido = form.save(commit=False)  # prepara a instância sem persistir ainda
-            item_pedido.pedido = pedido    # pedido e produto não podem mudar
+            item_pedido = form.save(commit=False) 
+            item_pedido.pedido = pedido 
             item_pedido.produto = produto
 
             nova_quantidade = item_pedido.qtde
             diferenca = nova_quantidade - quantidade_anterior
 
             with transaction.atomic():
-                estoque = produto.estoque  # estoque atual do produto
+                estoque = produto.estoque 
                 if diferenca > estoque.qtde:
                     messages.error(
                         request,
                         f'Quantidade em estoque insuficiente para o produto. Disponível: {estoque.qtde}')
                 else:
-                    estoque.qtde -= diferenca  # ajusta pela diferença (se negativa, devolve ao estoque)
+                    estoque.qtde -= diferenca
                     estoque.save()
                     item_pedido.save()
                     messages.success(request, 'Operação realizada com Sucesso')

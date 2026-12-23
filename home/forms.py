@@ -48,10 +48,9 @@ class ProdutoForm(forms.ModelForm):
         model = Produto
         fields = ['nome', 'preco', 'categoria', 'img_base64']
         widgets = {
-            'categoria': forms.HiddenInput(),  # Campo oculto para armazenar apenas o ID
+            'categoria': forms.HiddenInput(),
             'nome': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nome'}),
             'img_base64': forms.HiddenInput(),
-            # a classe money mascara a entrada de valores monetários (está no base.html)
             'preco': forms.TextInput(attrs={
                 'class': 'money form-control',
                 'maxlength': 500,
@@ -70,7 +69,7 @@ class EstoqueForm(forms.ModelForm):
         model = Estoque
         fields = ['produto', 'qtde']
         widgets = {
-            'produto': forms.HiddenInput(),  # Campo oculto para armazenar o ID do produto
+            'produto': forms.HiddenInput(), 
             'qtde': forms.TextInput(attrs={'class': 'inteiro form-control'}),
         }
 
@@ -86,7 +85,7 @@ class PedidoForm(forms.ModelForm):
         model = Pedido
         fields = ['cliente']
         widgets = {
-            'cliente': forms.HiddenInput(),  # Campo oculto para armazenar o ID
+            'cliente': forms.HiddenInput(),
         }
 
 
@@ -95,8 +94,8 @@ class ItemPedidoForm(forms.ModelForm):
         model = ItemPedido
         fields = ['pedido', 'produto', 'qtde']
         widgets = {
-            'pedido': forms.HiddenInput(),   # Campo oculto para armazenar o ID
-            'produto': forms.HiddenInput(),  # Campo oculto para armazenar o ID
+            'pedido': forms.HiddenInput(),
+            'produto': forms.HiddenInput(),
             'qtde': forms.TextInput(attrs={'class': 'inteiro form-control'}),
         }
 
