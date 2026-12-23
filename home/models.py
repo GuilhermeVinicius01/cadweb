@@ -33,3 +33,72 @@ class Produto(models.Model):
 
     def __str__(self):
         return self.nome
+
+    @property
+    def estoque(self):
+        # Tenta buscar o estoque, se não existir, cria um novo com qtde 0
+        estoque_item, flag_created = Estoque.objects.get_or_create(produto=self, defaults={'qtde': 0})
+        return estoque_item
+
+
+class Estoque(models.Model):
+    produto = models.ForeignKey(Produto, on_delete=models.CASCADE)
+    qtde = models.IntegerField()
+
+    def __str__(self):
+        return f'{self.produto.nome} - Quantidade: {self.qtde}'
+
+
+class Pedido(models.Model):
+    NOVO = 1
+    EM_ANDAMENTO = 2
+    CONCLUIDO = 3
+    CANCELADO = 4
+
+    STATUS_CHOICES = [
+        (NOVO, 'Novo'),
+        (EM_ANDAMENTO, 'Em Andamento'),
+        (CONCLUIDO, 'Concluído'),
+        (CANCELADO, 'Cancelado'),
+    ]
+
+    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
+    produtos = models.ManyToManyField(Produto, through='ItemPedido')
+    data_pedido = models.DateTimeField(auto_now_add=True)  # salva a data atual automaticamente
+    status = models.IntegerField(choices=STATUS_CHOICES, default=NOVO)
+
+    def __str__(self):
+        return f'Pedido {self.id} - {self.cliente.nome}'
+
+    @property
+    def data_pedidof(self):
+        """Retorna a data no formato DD/MM/AAAA HH:MM"""
+        if self.data_pedido:
+            return self.data_pedido.strftime('%d/%m/%Y %H:%M')
+        return None
+
+    @property
+    def total(self):
+        """Calcula o total de todos os itens no pedido"""
+        total = sum(item.qtde * item.preco for item in self.itempedido_set.all())
+        return total
+
+    @property
+    def qtdeItens(self):
+        """Conta a qtde de itens no pedido"""
+        return self.itempedido_set.count()
+
+
+class ItemPedido(models.Model):
+    pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE)
+    produto = models.ForeignKey(Produto, on_delete=models.CASCADE)
+    qtde = models.PositiveIntegerField()
+    preco = models.DecimalField(max_digits=10, decimal_places=2)
+
+    def __str__(self):
+        return f"{self.produto.nome} (Qtd: {self.qtde}) - Preço Unitário: {self.preco}"
+
+    @property
+    def total(self):
+        """Total do item = qtde x preço"""
+        return self.qtde * self.preco

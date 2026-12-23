@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block titulo_conteudo %}Editar Item do Pedido #{{ pedido.id }}{% endblock titulo_conteudo %}
+
+{% block conteudo %}
+<p>
+    <label>Produto:</label>
+    <span class="form-control">{{ item_pedido.produto.nome }}</span>
+</p>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-primary btn-sm" type="submit">Salvar</button>
+    <a href="{% url 'detalhes_pedido' pedido.id %}" class="btn btn-secondary btn-sm">Voltar</a>
+</form>
+{% endblock conteudo %}

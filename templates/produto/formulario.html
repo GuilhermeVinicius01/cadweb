@@ -17,8 +17,14 @@
         {{ form.preco }}
     </p>
     <p>
-        <label for="{{ form.categoria.id_for_label }}">Categoria:</label>
+        <label for="id_categoria_nome">Categoria:</label>
         {{ form.categoria.errors }}
+        <!-- autocomplete -->
+        <input type="text" value="{{ form.instance.categoria }}"
+               class="form-control autocomplete"
+               id="id_categoria_nome"
+               data-url="{% url 'buscar_dados' 'home.Categoria' %}"
+               data-hidden="#id_categoria">
         {{ form.categoria }}
     </p>
 
@@ -49,6 +55,7 @@
 <script>
 $(document).ready(function() {
 
+    // Mostra a imagem já salva (ao editar)
     $('.img_init').each(function() {
         const inicial = $(this).val();
         const canvas = $(this).data('canvas');
@@ -57,6 +64,7 @@ $(document).ready(function() {
         }
     });
 
+    // Quando uma nova imagem é escolhida
     $('.img_upload').on('change', function() {
         const arquivo = this.files[0];
         const hidden = $(this).data('hidden');
@@ -64,6 +72,7 @@ $(document).ready(function() {
 
         const leitor = new FileReader();
         leitor.onload = function(e) {
+            // Reduz a imagem (máx. 600px) para o texto base64 ficar pequeno
             const img = new Image();
             img.onload = function() {
                 const max = 600;
@@ -74,8 +83,8 @@ $(document).ready(function() {
                 c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
                 const base64 = c.toDataURL('image/jpeg', 0.8);
 
-                $('#' + hidden).val(base64);         
-                loadImage(base64, 'imageCanvas');    
+                $('#' + hidden).val(base64);          // guarda no campo hidden
+                loadImage(base64, 'imageCanvas');      // mostra no canvas
             };
             img.src = e.target.result;
         };

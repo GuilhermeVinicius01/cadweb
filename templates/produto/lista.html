@@ -7,20 +7,27 @@
 <a href="{% url 'produto' %}" class="btn btn-primary mb-3">Recarregar</a>
 
 <table class="table">
-    <tr><th>ID</th><th>Nome</th><th>Preço(R$)</th><th>Categoria</th><th>Ações</th></tr>
+    <tr><th>ID</th><th>#</th><th>Nome</th><th>Preço(R$)</th><th>Categoria</th><th>Qtde</th><th>Ações</th></tr>
     {% for item in lista %}
     <tr>
         <td>{{ item.id }}</td>
+        <td>
+            {% if item.img_base64 %}
+            <img src="{{ item.img_base64 }}" width="40" height="40" style="object-fit: contain;" alt="{{ item.nome }}">
+            {% endif %}
+        </td>
         <td>{{ item.nome }}</td>
         <td>{{ item.preco }}</td>
         <td>{{ item.categoria.nome }}</td>
+        <td>{{ item.estoque.qtde }}</td>
         <td>
-            <a href="{% url 'detalhes_produto' item.id %}" class="btn btn-info">Detalhes</a>
-            <a href="{% url 'editar_produto' item.id %}" class="btn btn-warning">Editar</a>
+            <a href="{% url 'detalhes_produto' item.id %}" class="btn btn-info btn-sm">Detalhes</a>
+            <a href="{% url 'ajustar_estoque' item.id %}" class="btn btn-success btn-sm">Estoque</a>
+            <a href="{% url 'editar_produto' item.id %}" class="btn btn-warning btn-sm">Editar</a>
             <form method="post" action="{% url 'remover_produto' item.id %}" class="d-inline"
-                  onsubmit="return confirm('Deseja realmente remover?');">
+                  onsubmit="return confirm('Tem certeza que deseja remover este registro?');">
                 {% csrf_token %}
-                <button type="submit" class="btn btn-danger">Remover</button>
+                <button type="submit" class="btn btn-danger btn-sm">Remover</button>
             </form>
         </td>
     </tr>

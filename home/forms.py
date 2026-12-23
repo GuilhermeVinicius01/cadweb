@@ -48,9 +48,10 @@ class ProdutoForm(forms.ModelForm):
         model = Produto
         fields = ['nome', 'preco', 'categoria', 'img_base64']
         widgets = {
-            'categoria': forms.Select(attrs={'class': 'form-control'}),
+            'categoria': forms.HiddenInput(),  # Campo oculto para armazenar apenas o ID
             'nome': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nome'}),
             'img_base64': forms.HiddenInput(),
+            # a classe money mascara a entrada de valores monetários (está no base.html)
             'preco': forms.TextInput(attrs={
                 'class': 'money form-control',
                 'maxlength': 500,
@@ -62,4 +63,45 @@ class ProdutoForm(forms.ModelForm):
         super(ProdutoForm, self).__init__(*args, **kwargs)
         self.fields['preco'].localize = True
         self.fields['preco'].widget.is_localized = True
-        self.fields['categoria'].empty_label = '- Selecione uma opção -'
+
+
+class EstoqueForm(forms.ModelForm):
+    class Meta:
+        model = Estoque
+        fields = ['produto', 'qtde']
+        widgets = {
+            'produto': forms.HiddenInput(),  # Campo oculto para armazenar o ID do produto
+            'qtde': forms.TextInput(attrs={'class': 'inteiro form-control'}),
+        }
+
+    def clean_qtde(self):
+        qtde = self.cleaned_data.get('qtde')
+        if qtde is not None and qtde < 0:
+            raise forms.ValidationError("A quantidade não pode ser negativa.")
+        return qtde
+
+
+class PedidoForm(forms.ModelForm):
+    class Meta:
+        model = Pedido
+        fields = ['cliente']
+        widgets = {
+            'cliente': forms.HiddenInput(),  # Campo oculto para armazenar o ID
+        }
+
+
+class ItemPedidoForm(forms.ModelForm):
+    class Meta:
+        model = ItemPedido
+        fields = ['pedido', 'produto', 'qtde']
+        widgets = {
+            'pedido': forms.HiddenInput(),   # Campo oculto para armazenar o ID
+            'produto': forms.HiddenInput(),  # Campo oculto para armazenar o ID
+            'qtde': forms.TextInput(attrs={'class': 'inteiro form-control'}),
+        }
+
+    def clean_qtde(self):
+        qtde = self.cleaned_data.get('qtde')
+        if qtde is not None and qtde <= 0:
+            raise forms.ValidationError("A quantidade deve ser maior que zero.")
+        return qtde

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block titulo_conteudo %}Isso é um teste 1{% endblock titulo_conteudo %}
+
+{% block conteudo %}
+<p>
+    <label for="estado">Digite um Estado:</label>
+    <input type="text" id="estado" class="form-control">
+</p>
+
+<p>
+    <label for="estado2">Digite outro Estado (com ID):</label>
+    <input type="text" id="estado2" class="form-control" placeholder="Digite e escolha">
+    <input type="hidden" id="idestado">
+    <small>ID escolhido: <span id="mostra_id">-</span></small>
+</p>
+{% endblock conteudo %}
+
+{% block javascript %}
+<script>
+$(document).ready(function () {
+
+    // 1) Ativando o autocomplete pelo ATRIBUTO ID, com lista simples
+    const estados = [
+        "Acre", "Alagoas", "Amapá", "Amazonas", "Bahia", "Ceará",
+        "Distrito Federal", "Espírito Santo", "Goiás", "Maranhão",
+        "Mato Grosso", "Mato Grosso do Sul", "Minas Gerais", "Pará",
+        "Paraíba", "Paraná", "Pernambuco", "Piauí", "Rio de Janeiro",
+        "Rio Grande do Norte", "Rio Grande do Sul", "Rondônia", "Roraima",
+        "Santa Catarina", "São Paulo", "Sergipe", "Tocantins"
+    ];
+
+    $("#estado").autocomplete({
+        source: estados   // Fonte de dados para o autocomplete
+    });
+
+    // 2) Lista com id e nome: guarda o ID no campo oculto
+    const estadosId = [
+        { id: 1, nome: "Piauí" },
+        { id: 2, nome: "Rio de Janeiro" },
+        { id: 3, nome: "Minas Gerais" },
+        { id: 4, nome: "Bahia" },
+        { id: 5, nome: "Paraná" }
+    ];
+
+    $("#estado2").autocomplete({
+        source: $.map(estadosId, function (e) {
+            return { label: e.nome, value: e.nome, id: e.id };
+        }),
+        minLength: 1,   // Número mínimo de caracteres para ativar
+        select: function (event, ui) {
+            $(this).val(ui.item.label);         // Define o texto no campo
+            $("#idestado").val(ui.item.id);     // Define o ID no campo oculto
+            $("#mostra_id").text(ui.item.id);
+            return false;
+        }
+    });
+});
+</script>
+{% endblock javascript %}

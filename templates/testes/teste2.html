@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block titulo_conteudo %}Isso é um teste 2{% endblock titulo_conteudo %}
+
+{% block conteudo %}
+<p>
+    <label for="id_categoria_nome">Categoria:</label>
+    <input type="text" class="form-control autocomplete" id="id_categoria_nome"
+           data-url="{% url 'buscar_dados' 'home.Categoria' %}"
+           data-hidden="#id_categoria">
+    <input type="hidden" id="id_categoria" name="categoria">
+</p>
+
+<p>
+    <label for="id_produto_nome">Produto:</label>
+    <input type="text" class="form-control autocomplete" id="id_produto_nome"
+           data-url="{% url 'buscar_dados' 'home.Produto' %}"
+           data-hidden="#id_produto">
+    <input type="hidden" id="id_produto" name="produto">
+</p>
+
+<p>
+    <label for="id_cliente_nome">Cliente:</label>
+    <input type="text" class="form-control autocomplete" id="id_cliente_nome"
+           data-url="{% url 'buscar_dados' 'home.Cliente' %}"
+           data-hidden="#id_cliente">
+    <input type="hidden" id="id_cliente" name="cliente">
+</p>
+{% endblock conteudo %}
